@@ -32,3 +32,12 @@ FROM transactions.csv AS t
 JOIN products.csv AS p ON t.product_id = p.product_id
 GROUP BY t.product_id, p.category
 ORDER BY total_refunds DESC;
+
+-- Record of returning customers 
+SELECT 
+    customer_id,
+    COUNT(DISTINCT DATE(timestamp)) AS days_visited,
+    CASE WHEN COUNT(DISTINCT DATE(timestamp)) > 1 THEN 'Returning' ELSE 'New' END AS customer_status
+FROM events.csv
+GROUP BY customer_id
+ORDER BY days_visited DESC;
