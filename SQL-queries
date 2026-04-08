@@ -22,3 +22,13 @@ GROUP BY t.product_id,
     p.brand, 
     p.is_premium
 ORDER BY p.category, total_revenue DESC;
+
+-- Record of refunds in each product category
+SELECT 
+    DISTINCT(p.category),
+	t.product_id,
+    SUM(t.refund_flag) AS total_refunds
+FROM transactions.csv AS t
+JOIN products.csv AS p ON t.product_id = p.product_id
+GROUP BY t.product_id, p.category
+ORDER BY total_refunds DESC;
