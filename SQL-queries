@@ -4,3 +4,21 @@ SELECT country,
 FROM 'customers.csv'
 GROUP BY country
 ORDER BY total_orders_from_country DESC;
+
+-- Analysis of total orders, gross revenue per product 
+SELECT 
+    t.product_id,
+	p.category,
+	p.brand,
+	p.is_premium,
+	SUM(t.gross_revenue) AS total_revenue,
+    COUNT(t.*) AS total_transactions,
+    SUM(t.quantity) AS total_quantity,
+    SUM(t.refund_flag) AS total_refund,
+FROM transactions.csv AS t
+LEFT JOIN products.csv AS p ON t.product_id = p.product_id
+GROUP BY t.product_id, 
+    p.category, 
+    p.brand, 
+    p.is_premium
+ORDER BY p.category, total_revenue DESC;
