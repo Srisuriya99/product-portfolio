@@ -1,11 +1,11 @@
--- Analysis of data and grouping based on total orders from each country 
+-- Total number of orders based on the country
 SELECT country,
 	COUNT(country) AS "total_orders_from_country"
 FROM 'customers.csv'
 GROUP BY country
 ORDER BY total_orders_from_country DESC;
 
--- Analysis of total orders, gross revenue per product 
+-- Sales from each product
 SELECT 
     t.product_id,
 	p.category,
