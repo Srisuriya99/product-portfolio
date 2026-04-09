@@ -85,7 +85,7 @@ FROM events.csv
 GROUP BY traffic_source
 ORDER BY total_purchases DESC;
 
--- Products with product category, purchased by returning customers 
+-- Products with product category, quantity, purchased by returning customers 
 SELECT 
     e.customer_id,
     e.product_id,
