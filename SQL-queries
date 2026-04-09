@@ -75,4 +75,14 @@ WHERE page_category = 'PDP' AND product_id IS NOT NULL
 GROUP BY product_id, page_category
 ORDER BY total_minutes_viewed DESC;
 
+-- Traffic sources that bring the most customers and conversions
+SELECT 
+    traffic_source,
+    COUNT(DISTINCT session_id) AS total_sessions,
+    AVG(session_duration_sec) AS avg_session_length,
+    COUNT(CASE WHEN event_type = 'purchase' THEN 1 END) AS total_purchases
+FROM events.csv
+GROUP BY traffic_source
+ORDER BY total_purchases DESC;
+
 
