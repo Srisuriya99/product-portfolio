@@ -85,4 +85,19 @@ FROM events.csv
 GROUP BY traffic_source
 ORDER BY total_purchases DESC;
 
-
+-- Products with product category, purchased by returning customers 
+SELECT 
+    e.customer_id,
+    e.product_id,
+    p.category, -- Added from the products table
+    COUNT(*) AS times_purchased_by_this_user
+FROM events.csv AS e
+JOIN products.csv AS p ON e.product_id = p.product_id -- Linking the two tables
+WHERE e.event_type = 'purchase'
+  AND e.product_id IS NOT NULL
+GROUP BY 
+    e.customer_id, 
+    e.product_id, 
+    p.category -- Must include all non-aggregated columns here
+HAVING COUNT(*) > 1
+ORDER BY times_purchased_by_this_user DESC;
