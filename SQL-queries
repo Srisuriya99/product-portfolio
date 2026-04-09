@@ -63,3 +63,16 @@ WHERE e.event_type = 'purchase'
   AND e.product_id IS NOT NULL
 GROUP BY e.product_id
 ORDER BY total_purchases_by_returning DESC;
+
+-- Product pages where customers spend most time on
+SELECT 
+    product_id,
+    page_category,
+    ROUND(SUM(session_duration_sec) / 60, 2) AS total_minutes_viewed,
+    COUNT(*) AS total_views
+FROM events.csv
+WHERE page_category = 'PDP' AND product_id IS NOT NULL
+GROUP BY product_id, page_category
+ORDER BY total_minutes_viewed DESC;
+
+
