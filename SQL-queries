@@ -41,3 +41,25 @@ SELECT
 FROM events.csv
 GROUP BY customer_id
 ORDER BY days_visited DESC;
+
+
+-- Record of returning buyers, session duration and the products purchased by returning buyers
+WITH returning_customers AS (
+    -- Step 1: Identify customers who have visited on more than one distinct day
+    SELECT customer_id
+    FROM events.csv
+    GROUP BY customer_id
+    HAVING COUNT(DISTINCT DATE(timestamp)) > 1
+) 
+
+SELECT 
+    e.product_id,
+    COUNT(*) AS total_purchases_by_returning,
+    COUNT(DISTINCT e.customer_id) AS unique_returning_buyers,
+    AVG(e.session_duration_sec) AS avg_purchase_session_length
+FROM events.csv e
+JOIN returning_customers rc ON e.customer_id = rc.customer_id
+WHERE e.event_type = 'purchase' 
+  AND e.product_id IS NOT NULL
+GROUP BY e.product_id
+ORDER BY total_purchases_by_returning DESC;
