@@ -159,15 +159,14 @@ FROM monthly_sales;
 
 -- Customer Segmentation based on purchase habits
 SELECT 
-    cust.loyalty_tier,
-    cust.acquisition_channel,
-    COUNT(DISTINCT cust.customer_id) AS customer_count,
-    AVG(t.gross_revenue) AS avg_customer_spend,
-    -- Identify the most "Premium" segments
-    COUNT(CASE WHEN p.is_premium = 1 THEN 1 END) AS premium_product_purchases
-FROM customers.csv cust
-JOIN transactions.csv t ON cust.customer_id = t.customer_id
+    c.loyalty_tier,
+    p.category,
+    COUNT(t.transaction_id) AS total_order_attempts,
+    SUM(CASE WHEN t.refund_flag = 1 THEN 1 ELSE 0 END) AS count_of_refunds,
+    SUM(CASE WHEN t.refund_flag = 0 THEN t.gross_revenue ELSE 0 END) AS actual_realized_revenue
+FROM customers.csv c
+JOIN transactions.csv t ON c.customer_id = t.customer_id
 JOIN products.csv p ON t.product_id = p.product_id
-GROUP BY cust.loyalty_tier, cust.acquisition_channel
-ORDER BY avg_customer_spend DESC;
+GROUP BY c.loyalty_tier, p.category
+ORDER BY actual_realized_revenue DESC;
 
