@@ -23,6 +23,17 @@ GROUP BY t.product_id,
     p.is_premium
 ORDER BY p.category, total_revenue DESC;
 
+-- Revenue by channel
+SELECT 
+    c.channel,
+    SUM(t.gross_revenue) AS total_gross_revenue,
+    COUNT(t.transaction_id) AS total_sales
+FROM campaigns.csv c
+JOIN transactions.csv t ON c.campaign_id = t.campaign_id
+WHERE t.refund_flag = 0
+GROUP BY c.channel
+ORDER BY total_gross_revenue DESC;
+
 -- Record of refunds in each product category
 SELECT 
     DISTINCT(p.category),
@@ -101,6 +112,19 @@ GROUP BY
     p.category -- Must include all non-aggregated columns here
 HAVING COUNT(*) > 1
 ORDER BY times_purchased_by_this_user DESC;
+
+-- analysis of high value customer segment
+SELECT 
+    c.loyalty_tier,
+    COUNT(DISTINCT c.customer_id) AS total_customers,
+    SUM(CASE WHEN t.refund_flag = 0 THEN t.gross_revenue ELSE 0 END) AS net_revenue,
+    AVG(t.gross_revenue) AS aov -- Average Order Value
+FROM customers.csv c
+JOIN transactions.csv t ON c.customer_id = t.customer_id
+GROUP BY c.loyalty_tier
+ORDER BY net_revenue DESC;
+
+
 
 -- Revenue, Refund (Flag-based), & Discount Analysis
 SELECT 
