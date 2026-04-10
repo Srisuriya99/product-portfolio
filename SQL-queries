@@ -141,15 +141,21 @@ GROUP BY c.objective, c.channel
 ORDER BY total_revenue DESC;
 
 -- Sales trends by month
+WITH monthly_sales AS (
+    SELECT 
+        DATE_TRUNC('month', timestamp) AS sale_month,
+        SUM(gross_revenue) AS net_monthly_revenue -- Only counting non-refunded sales
+    FROM transactions.csv
+    WHERE refund_flag = 0 
+    GROUP BY 1
+)
 SELECT 
-    DATE_TRUNC('month', timestamp) AS sales_month,
-    COUNT(transaction_id) AS order_volume,
-    SUM(gross_revenue) AS monthly_revenue,
-    -- Growth calculation (requires Window Function)
-    LAG(SUM(gross_revenue)) OVER (ORDER BY DATE_TRUNC('month', timestamp)) AS prev_month_revenue
-FROM transactions.csv
-GROUP BY 1
-ORDER BY 1;
+    sale_month,
+    net_monthly_revenue,
+    LAG(net_monthly_revenue) OVER (ORDER BY sale_month) AS prev_month_rev,
+    ROUND(100.0 * (net_monthly_revenue - LAG(net_monthly_revenue) OVER (ORDER BY sale_month)) 
+          / NULLIF(LAG(net_monthly_revenue) OVER (ORDER BY sale_month), 0), 2) AS mom_growth_pct
+FROM monthly_sales;
 
 -- Customer Segmentation based on purchase habits
 SELECT 
