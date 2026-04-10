@@ -112,3 +112,19 @@ SELECT
     ROUND(AVG(session_duration_sec), 2) AS avg_engagement_sec
 FROM events.csv
 GROUP BY experiment_group;
+
+-- Marketing campaign efforts to campaign outcome
+SELECT 
+    c.objective,
+    c.channel,
+    COUNT(DISTINCT e.event_id) AS total_interactions,
+    SUM(t.gross_revenue) AS total_revenue
+FROM campaigns.csv c
+LEFT JOIN events.csv e ON c.campaign_id = e.campaign_id
+LEFT JOIN transactions.csv t ON e.customer_id = t.customer_id 
+    AND e.product_id = t.product_id 
+    AND ABS(EXTRACT(EPOCH FROM (e.timestamp - t.timestamp))) < 3600 -- Attribution window: 1 hour
+GROUP BY c.objective, c.channel
+ORDER BY total_revenue DESC;
+
+
