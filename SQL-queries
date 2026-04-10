@@ -138,5 +138,17 @@ FROM transactions.csv
 GROUP BY 1
 ORDER BY 1;
 
-
+-- Customer Segmentation (RFM Style)
+SELECT 
+    cust.loyalty_tier,
+    cust.acquisition_channel,
+    COUNT(DISTINCT cust.customer_id) AS customer_count,
+    AVG(t.gross_revenue) AS avg_customer_spend,
+    -- Identify the most "Premium" segments
+    COUNT(CASE WHEN p.is_premium = 1 THEN 1 END) AS premium_product_purchases
+FROM customers.csv cust
+JOIN transactions.csv t ON cust.customer_id = t.customer_id
+JOIN products.csv p ON t.product_id = p.product_id
+GROUP BY cust.loyalty_tier, cust.acquisition_channel
+ORDER BY avg_customer_spend DESC;
 
