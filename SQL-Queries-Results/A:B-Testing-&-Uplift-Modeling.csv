@@ -1,0 +1,4 @@
+﻿"index","experiment_group","total_sessions","conv_rate","avg_engagement_sec"
+"0","Control","556138","10.22","130.75"
+"1","Variant_A","301706","6.98","130.56"
+"2","Variant_B","300641","8.39","130.4"
