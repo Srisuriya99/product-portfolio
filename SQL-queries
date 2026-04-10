@@ -127,4 +127,16 @@ LEFT JOIN transactions.csv t ON e.customer_id = t.customer_id
 GROUP BY c.objective, c.channel
 ORDER BY total_revenue DESC;
 
+-- Sales trends by month
+SELECT 
+    DATE_TRUNC('month', timestamp) AS sales_month,
+    COUNT(transaction_id) AS order_volume,
+    SUM(gross_revenue) AS monthly_revenue,
+    -- Growth calculation (requires Window Function)
+    LAG(SUM(gross_revenue)) OVER (ORDER BY DATE_TRUNC('month', timestamp)) AS prev_month_revenue
+FROM transactions.csv
+GROUP BY 1
+ORDER BY 1;
+
+
 
