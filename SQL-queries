@@ -36,13 +36,19 @@ ORDER BY total_gross_revenue DESC;
 
 -- Record of refunds in each product category
 SELECT 
-    DISTINCT(p.category),
-	t.product_id,
-    SUM(t.refund_flag) AS total_refunds
+    p.category,
+    t.product_id,
+    SUM(t.refund_flag) AS total_refund_count,
+    p.base_price,
+    -- Calculation: multiply the count of refunds by the individual price
+    (SUM(t.refund_flag) * p.base_price) AS total_refund_value
 FROM transactions.csv AS t
 JOIN products.csv AS p ON t.product_id = p.product_id
-GROUP BY t.product_id, p.category
-ORDER BY total_refunds DESC;
+GROUP BY 
+    t.product_id, 
+    p.category, 
+    p.base_price
+ORDER BY total_refund_value DESC;
 
 -- Record of returning customers 
 SELECT 
