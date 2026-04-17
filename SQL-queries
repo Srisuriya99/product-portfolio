@@ -200,3 +200,21 @@ JOIN products.csv p ON t.product_id = p.product_id
 GROUP BY c.loyalty_tier, p.category
 ORDER BY actual_realized_revenue DESC;
 
+-- Sales revenue and count of new versus returning customers
+SELECT 
+    EXTRACT(YEAR FROM t.timestamp) AS purchase_year,
+    CASE 
+        WHEN EXTRACT(YEAR FROM t.timestamp) = EXTRACT(YEAR FROM c.signup_date) THEN 'New Customer'
+        ELSE 'Returning Customer'
+    END AS customer_status,
+    -- Count of unique individuals in this category
+    COUNT(DISTINCT t.customer_id) AS unique_customer_count,
+    -- Total number of transactions made by this group
+    COUNT(t.transaction_id) AS total_purchases,
+    -- Net revenue (excluding refunds)
+    SUM(CASE WHEN t.refund_flag = 0 THEN t.gross_revenue ELSE 0 END) AS net_revenue
+FROM transactions.csv t
+JOIN customers.csv c ON t.customer_id = c.customer_id
+GROUP BY 1, 2
+ORDER BY purchase_year ASC, customer_status DESC;
+
